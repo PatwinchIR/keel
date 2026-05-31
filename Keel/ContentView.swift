@@ -68,6 +68,8 @@ struct ContentView: View {
                 service.migrateExerciseNames()
                 service.migrateLockedOneRepMaxes()
                 service.migrateExistingWorkoutHistory()
+                service.migrateExerciseFlags()
+                service.migrateCompletedWorkouts()
                 service.checkWeekTransition()
             }
         }

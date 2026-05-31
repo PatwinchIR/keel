@@ -80,6 +80,7 @@ struct ExerciseBlueprint {
     let substitutions: [String]
     let isBodyweight: Bool
     let isDumbbell: Bool
+    let isBarbell: Bool
     let muscleGroups: [MuscleGroup]
 
     init(
@@ -98,6 +99,7 @@ struct ExerciseBlueprint {
         substitutions: [String] = [],
         isBodyweight: Bool = false,
         isDumbbell: Bool = false,
+        isBarbell: Bool = false,
         muscleGroups: [MuscleGroup]? = nil
     ) {
         self.name = name
@@ -115,6 +117,7 @@ struct ExerciseBlueprint {
         self.substitutions = substitutions
         self.isBodyweight = isBodyweight
         self.isDumbbell = isDumbbell
+        self.isBarbell = isBarbell
         // Use explicit muscle groups if provided, otherwise derive from the exercise name
         self.muscleGroups = muscleGroups ?? MuscleGroup.forExercise(name)
     }

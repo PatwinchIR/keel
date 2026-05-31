@@ -26,10 +26,10 @@ final class Workout {
 
     var completionProgress: Double {
         guard !exercises.isEmpty else { return 0 }
-        let totalSets = exercises.reduce(0) { $0 + $1.warmupSets + $1.workingSets }
-        guard totalSets > 0 else { return 0 }
-        let completedSets = exercises.flatMap(\.setLogs).filter(\.isCompleted).count
-        return Double(completedSets) / Double(totalSets)
+        let allSets = exercises.flatMap(\.setLogs)
+        guard !allSets.isEmpty else { return 0 }
+        let completedSets = allSets.filter(\.isCompleted).count
+        return Double(completedSets) / Double(allSets.count)
     }
 
     init(

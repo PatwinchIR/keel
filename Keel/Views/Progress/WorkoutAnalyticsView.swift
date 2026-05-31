@@ -112,37 +112,40 @@ struct WorkoutAnalyticsView: View {
         }()
         let totalHours = Double(history.reduce(0) { $0 + $1.durationSeconds }) / 3600.0
 
-        VStack(alignment: .leading, spacing: K.Spacing.xs) {
+        VStack(alignment: .leading, spacing: K.Spacing.md) {
             Text(label)
                 .sectionHeader()
 
-            HStack(spacing: K.Spacing.lg) {
+            LazyVGrid(columns: [
+                GridItem(.flexible()),
+                GridItem(.flexible())
+            ], spacing: K.Spacing.sm) {
                 statItem(value: "\(history.count)", label: "workouts")
                 statItem(value: formatVolume(totalVol), label: "volume")
                 statItem(value: "\(avgDurationMin)m", label: "avg time")
                 if avgRest > 0 {
                     statItem(value: formatRestTime(avgRest), label: "avg rest")
+                } else if totalHours >= 1 {
+                    statItem(value: String(format: "%.1f hrs", totalHours), label: "total time")
                 }
-            }
-
-            if totalHours >= 1 {
-                Text("\(String(format: "%.1f", totalHours)) total hours")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(K.Colors.tertiary)
             }
         }
     }
 
     @ViewBuilder
     private func statItem(value: String, label: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: K.Spacing.xs) {
             Text(value)
-                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .font(.system(size: 17, weight: .bold, design: .monospaced))
                 .foregroundStyle(K.Colors.primary)
             Text(label)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(K.Colors.tertiary)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, K.Spacing.sm)
+        .background(K.Colors.surfaceLight)
+        .clipShape(RoundedRectangle(cornerRadius: K.Radius.sharp))
     }
 
     // MARK: - Chart Section
@@ -150,19 +153,19 @@ struct WorkoutAnalyticsView: View {
     @ViewBuilder
     private var chartSection: some View {
         VStack(alignment: .leading, spacing: K.Spacing.sm) {
+            Text("TRENDS")
+                .sectionHeader()
+                .padding(.horizontal, K.Spacing.lg)
+
+            // Chart mode tabs — full width
+            chartModePicker
+                .padding(.horizontal, K.Spacing.lg)
+
+            // Workout filter + time range on one row
             HStack {
-                Text("TRENDS")
-                    .sectionHeader()
+                workoutFilterMenu
                 Spacer()
                 TimeRangePicker(selection: $selectedTimeRange)
-            }
-            .padding(.horizontal, K.Spacing.lg)
-
-            // Filter row
-            HStack(spacing: K.Spacing.sm) {
-                chartModePicker
-                Spacer()
-                workoutFilterMenu
             }
             .padding(.horizontal, K.Spacing.lg)
 
@@ -201,17 +204,11 @@ struct WorkoutAnalyticsView: View {
                         chartMode = mode
                     }
                 } label: {
-                    // Reserve space for the bold variant so width never changes
                     Text(mode.rawValue)
-                        .font(.system(size: 12, weight: .bold))
-                        .hidden()
-                        .overlay {
-                            Text(mode.rawValue)
-                                .font(.system(size: 12, weight: chartMode == mode ? .bold : .medium))
-                                .foregroundStyle(chartMode == mode ? K.Colors.accent : K.Colors.tertiary)
-                        }
-                        .padding(.horizontal, K.Spacing.sm)
-                        .padding(.vertical, K.Spacing.xs)
+                        .font(.system(size: 13, weight: chartMode == mode ? .bold : .medium))
+                        .foregroundStyle(chartMode == mode ? K.Colors.accent : K.Colors.tertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, K.Spacing.sm)
                         .background(
                             chartMode == mode
                                 ? K.Colors.accent.opacity(0.12)
@@ -221,6 +218,12 @@ struct WorkoutAnalyticsView: View {
                 }
             }
         }
+        .background(K.Colors.surfaceLight)
+        .clipShape(RoundedRectangle(cornerRadius: K.Radius.sharp))
+        .overlay(
+            RoundedRectangle(cornerRadius: K.Radius.sharp)
+                .stroke(K.Colors.surfaceBorder, lineWidth: 0.5)
+        )
     }
 
     @ViewBuilder

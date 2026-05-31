@@ -23,6 +23,7 @@ enum K {
 
         static let warmup = Color(hex: 0xEFF4EC)
         static let working = Color(hex: 0xFFFFFF)
+        static let dropSet = Color(hex: 0xD4A048)
 
         // Lift-specific colors for charts
         static let squat = Color(hex: 0x3D8B5E)

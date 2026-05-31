@@ -3,6 +3,10 @@ import SwiftUI
 struct RestTimerOverlay: View {
     let totalSeconds: Int
     @Binding var isPresented: Bool
+    /// The absolute wall-clock time when the timer should hit zero.
+    @State private var endDate: Date
+    /// Extra seconds the user has added (via +30s) while paused, not yet applied to endDate.
+    @State private var pausedRemaining: Int
     @State private var remainingSeconds: Int
     @State private var timer: Timer?
     @State private var isRunning = true
@@ -10,6 +14,9 @@ struct RestTimerOverlay: View {
     init(totalSeconds: Int, isPresented: Binding<Bool>) {
         self.totalSeconds = totalSeconds
         self._isPresented = isPresented
+        let end = Date().addingTimeInterval(Double(totalSeconds))
+        self._endDate = State(initialValue: end)
+        self._pausedRemaining = State(initialValue: totalSeconds)
         self._remainingSeconds = State(initialValue: totalSeconds)
     }
 
@@ -57,7 +64,12 @@ struct RestTimerOverlay: View {
             HStack(spacing: K.Spacing.xxl) {
                 // Add 30s
                 Button {
-                    remainingSeconds += 30
+                    if isRunning {
+                        endDate = endDate.addingTimeInterval(30)
+                    } else {
+                        pausedRemaining += 30
+                    }
+                    withAnimation { remainingSeconds += 30 }
                 } label: {
                     Text("+30s")
                         .font(.keelCaption)
@@ -74,8 +86,12 @@ struct RestTimerOverlay: View {
                 Button {
                     isRunning.toggle()
                     if isRunning {
+                        // Resume: set a new end date from the paused remaining time
+                        endDate = Date().addingTimeInterval(Double(pausedRemaining))
                         startTimer()
                     } else {
+                        // Pause: capture remaining seconds
+                        pausedRemaining = remainingSeconds
                         timer?.invalidate()
                     }
                 } label: {
@@ -109,23 +125,29 @@ struct RestTimerOverlay: View {
         .background(.ultraThinMaterial.opacity(0.97))
         .background(K.Colors.background.opacity(0.85))
         .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
             startTimer()
         }
         .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
             timer?.invalidate()
         }
     }
 
     private func startTimer() {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            if remainingSeconds > 0 {
-                withAnimation {
-                    remainingSeconds -= 1
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+            Task { @MainActor in
+                let remaining = Int(ceil(endDate.timeIntervalSinceNow))
+                if remaining > 0 {
+                    withAnimation {
+                        remainingSeconds = remaining
+                    }
+                } else {
+                    withAnimation { remainingSeconds = 0 }
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    dismiss()
                 }
-            } else {
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-                dismiss()
             }
         }
     }

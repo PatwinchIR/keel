@@ -127,21 +127,29 @@ struct WorkoutHistoryDetailView: View {
     @ViewBuilder
     private func setRow(_ set: SetHistory) -> some View {
         let isWarmup = set.setType == .warmup
-        let warmupIndex = isWarmup ? set.setNumber + 1 : nil
-        let workingIndex: Int? = isWarmup ? nil : {
-            // Compute the working set number relative to this exercise group
+        let isDropSet = set.setType == .dropSet
+        let setIndex: Int? = {
             let groups = workout.exerciseGroups
             guard let group = groups.first(where: { g in g.sets.contains(where: { $0.id == set.id }) }) else { return nil }
-            let workingSets = group.sets.filter { $0.setType == .working }
-            guard let idx = workingSets.firstIndex(where: { $0.id == set.id }) else { return nil }
+            let sameType = group.sets.filter { $0.setType == set.setType }
+            guard let idx = sameType.firstIndex(where: { $0.id == set.id }) else { return nil }
             return idx + 1
+        }()
+
+        let label: String = {
+            let num = setIndex ?? (set.setNumber + 1)
+            switch set.setType {
+            case .warmup: return "W\(num)"
+            case .working: return "S\(num)"
+            case .dropSet: return "D\(num)"
+            }
         }()
 
         HStack(spacing: K.Spacing.md) {
             // Set label
-            Text(isWarmup ? "W\(warmupIndex ?? 0)" : "S\(workingIndex ?? 0)")
+            Text(label)
                 .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .foregroundStyle(isWarmup ? K.Colors.tertiary : K.Colors.primary)
+                .foregroundStyle(isWarmup ? K.Colors.tertiary : (isDropSet ? K.Colors.dropSet : K.Colors.primary))
                 .frame(width: 28, alignment: .leading)
 
             if set.isSkipped {
@@ -177,6 +185,12 @@ struct WorkoutHistoryDetailView: View {
                         .foregroundStyle(K.Colors.tertiary)
                 }
 
+                if isDropSet {
+                    Text("(drop)")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(K.Colors.dropSet)
+                }
+
                 if let rpe = set.rpe, !isWarmup {
                     Text("RPE \(rpe, specifier: "%.0f")")
                         .font(.system(size: 11, weight: .medium))
@@ -195,7 +209,11 @@ struct WorkoutHistoryDetailView: View {
         }
         .padding(.horizontal, K.Spacing.lg)
         .padding(.vertical, K.Spacing.xs)
-        .background(isWarmup ? K.Colors.warmup : Color.clear)
+        .background(
+            isWarmup ? K.Colors.warmup :
+            isDropSet ? K.Colors.dropSet.opacity(0.12) :
+            Color.clear
+        )
         .opacity(set.isSkipped ? 0.5 : 1.0)
     }
 

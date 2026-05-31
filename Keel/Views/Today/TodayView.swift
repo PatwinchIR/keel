@@ -14,12 +14,17 @@ struct TodayView: View {
     @State private var showAddCardio = false
     @State private var showCancelWorkoutAlert = false
     @State private var showSkipConfirm = false
+    @State private var showCompleteAllConfirm = false
     @State private var aiQuote: String?
     @State private var isGeneratingQuote = false
 
     // Day/week override — transient, resets on relaunch
     @State private var selectedDayIndex: Int?
     @State private var selectedWeekOverride: Int?
+
+    // Persistent schedule shift — "I'm doing Day X today, auto-advance from there"
+    @AppStorage("keel_scheduleAnchorDay") private var scheduleAnchorDayIndex: Int = -1
+    @AppStorage("keel_scheduleAnchorDate") private var scheduleAnchorDateString: String = ""
 
     @Environment(PlateSettings.self) private var plateSettings
     @Environment(HealthKitService.self) private var healthKitService
@@ -35,10 +40,48 @@ struct TodayView: View {
 
     private var effectiveDayIndex: Int? {
         if let override = selectedDayIndex { return override }
-        // Map today's calendar day to a day index based on training days
         guard let program else { return nil }
+
+        // If a schedule anchor is set, compute day index from it
+        if scheduleAnchorDayIndex >= 0, let anchorDate = parseAnchorDate() {
+            let dayCount = program.trainingDays.count
+            let calendar = Calendar.current
+            let daysSinceAnchor = calendar.dateComponents([.day], from: calendar.startOfDay(for: anchorDate), to: calendar.startOfDay(for: Date())).day ?? 0
+            if daysSinceAnchor >= 0 {
+                let idx = (scheduleAnchorDayIndex + daysSinceAnchor) % dayCount
+                return idx
+            }
+        }
+
+        // Default: map today's calendar day to a day index based on training days
         let today = TrainingDay.fromDate(Date())
         return program.trainingDays.firstIndex(of: today)
+    }
+
+    private func parseAnchorDate() -> Date? {
+        guard !scheduleAnchorDateString.isEmpty else { return nil }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: scheduleAnchorDateString)
+    }
+
+    private func setScheduleAnchor(dayIndex: Int, date: Date = Date()) {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        scheduleAnchorDateString = formatter.string(from: date)
+        scheduleAnchorDayIndex = dayIndex
+    }
+
+    private func clearScheduleAnchor() {
+        scheduleAnchorDayIndex = -1
+        scheduleAnchorDateString = ""
+    }
+
+    /// Whether a schedule shift is active (anchor must have reached its start date)
+    private var hasScheduleShift: Bool {
+        guard scheduleAnchorDayIndex >= 0, let anchorDate = parseAnchorDate() else { return false }
+        let daysSince = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: anchorDate), to: Calendar.current.startOfDay(for: Date())).day ?? -1
+        return daysSince >= 0
     }
 
     private var selectedWorkout: Workout? {
@@ -49,7 +92,8 @@ struct TodayView: View {
         return weekWorkouts[dayIdx]
     }
 
-    /// Whether the user is viewing today (no manual day/week override)
+    /// Whether the user is viewing today (no manual transient override)
+    /// Schedule anchor counts as "today" since it persists and auto-advances
     private var isViewingToday: Bool {
         selectedDayIndex == nil && selectedWeekOverride == nil
     }
@@ -61,8 +105,9 @@ struct TodayView: View {
 
     /// Whether we should show the rest day screen
     /// Only when viewing today (no overrides) and today is a rest day
+    /// If a schedule anchor is active, user has explicitly chosen to train — skip rest day
     private var shouldShowRestDay: Bool {
-        isViewingToday && isTodayRest
+        isViewingToday && isTodayRest && !hasScheduleShift
     }
 
     private var oneRepMaxes: [CompoundLift: Double] {
@@ -106,6 +151,7 @@ struct TodayView: View {
         }
         .onChange(of: program?.currentWeek) { _, _ in
             selectedWeekOverride = nil
+            clearScheduleAnchor()
         }
         .alert("Workout Complete", isPresented: $showCompletionAlert) {
             Button("Done") { }
@@ -116,6 +162,15 @@ struct TodayView: View {
             AddCardioSheet(date: todayDate)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+                .foregroundStyle(K.Colors.accent)
+            }
         }
     }
 
@@ -154,10 +209,11 @@ struct TodayView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(K.Colors.secondary)
 
-                if selectedWeekOverride != nil || selectedDayIndex != nil {
+                if selectedWeekOverride != nil || selectedDayIndex != nil || hasScheduleShift {
                     Button {
                         selectedWeekOverride = nil
                         selectedDayIndex = nil
+                        clearScheduleAnchor()
                     } label: {
                         Image(systemName: "arrow.uturn.backward")
                             .font(.system(size: 12, weight: .medium))
@@ -167,7 +223,7 @@ struct TodayView: View {
                 }
             }
 
-            // Day selector
+            // Day selector — long press to set as today's workout
             HStack(spacing: K.Spacing.sm) {
                 ForEach(0..<program.trainingDays.count, id: \.self) { idx in
                     let isSelected = effectiveDayIndex == idx
@@ -188,7 +244,38 @@ struct TodayView: View {
                                     .stroke(isSelected ? K.Colors.accent : K.Colors.surfaceBorder, lineWidth: 0.5)
                             )
                     }
+                    .contextMenu {
+                        Button {
+                            withAnimation(K.Animation.fast) {
+                                setScheduleAnchor(dayIndex: idx)
+                                selectedDayIndex = nil  // clear transient override, let anchor drive it
+                            }
+                        } label: {
+                            Label("Set as Today's Workout", systemImage: "pin")
+                        }
+                    }
                 }
+            }
+
+            if hasScheduleShift {
+                HStack(spacing: K.Spacing.xs) {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 10))
+                    Text("Schedule shifted")
+                        .font(.system(size: 11, weight: .medium))
+                    Spacer()
+                    Button {
+                        withAnimation(K.Animation.fast) {
+                            clearScheduleAnchor()
+                            selectedDayIndex = nil
+                        }
+                    } label: {
+                        Text("Reset")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(K.Colors.accent)
+                    }
+                }
+                .foregroundStyle(K.Colors.tertiary)
             }
         }
     }
@@ -245,6 +332,9 @@ struct TodayView: View {
                         onSkipExercise: {
                             skipExercise(exercise, workout: workout)
                         },
+                        onCompleteExercise: {
+                            completeExercise(exercise, workout: workout)
+                        },
                         onLongPress: {
                             if !exercise.substitutions.isEmpty {
                                 selectedExercise = exercise
@@ -254,6 +344,12 @@ struct TodayView: View {
                         onStartRest: { seconds in
                             restSeconds = seconds
                             showRestTimer = true
+                        },
+                        onAddDropSet: {
+                            addDropSet(to: exercise)
+                        },
+                        onDeleteDropSet: { setLog in
+                            deleteDropSet(setLog, from: exercise)
                         },
                         previousSets: prevSets
                     )
@@ -310,6 +406,32 @@ struct TodayView: View {
         } message: {
             Text("This will mark today's workout as done without completing any sets.")
         }
+        .alert("Mark All Done?", isPresented: $showCompleteAllConfirm) {
+            Button("Complete All") {
+                if let workout = selectedWorkout {
+                    let service = ProgramService(modelContext: modelContext)
+                    let now = Date()
+                    for exercise in workout.exercises {
+                        for setLog in exercise.setLogs where !setLog.isCompleted {
+                            setLog.isCompleted = true
+                            setLog.completedAt = now
+                        }
+                    }
+                    if workout.startedAt == nil {
+                        workout.startedAt = now
+                    }
+                    service.completeWorkout(workout, bodyWeight: healthKitService.latestBodyWeight)
+                    if workoutSession.isSessionActive {
+                        workoutSession.endSession()
+                    }
+                    showCompletionAlert = true
+                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This will mark all remaining sets as complete and finish the workout.")
+        }
     }
 
     // MARK: - Cardio Section
@@ -354,22 +476,6 @@ struct TodayView: View {
                 }
             }
 
-            Button {
-                showAddCardio = true
-            } label: {
-                HStack(spacing: K.Spacing.sm) {
-                    Image(systemName: "plus.circle")
-                    Text("Add Cardio")
-                }
-                .font(.keelCaption)
-                .foregroundStyle(K.Colors.accent)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, K.Spacing.sm)
-                .overlay(
-                    RoundedRectangle(cornerRadius: K.Radius.sharp)
-                        .stroke(K.Colors.accent.opacity(0.2), lineWidth: 1)
-                )
-            }
         }
     }
 
@@ -416,51 +522,92 @@ struct TodayView: View {
                 .foregroundStyle(K.Colors.secondary)
             }
 
-            // Rest day / Skip actions — only for today's actual workout, not started yet
-            if isViewingToday && !workout.isCompleted && workout.completionProgress == 0 {
-                HStack(spacing: K.Spacing.md) {
-                    Button {
-                        withAnimation(K.Animation.fast) {
-                            restDaySettings.toggleTempRestDay(Date())
+            // Rest day / Skip / Mark All Done / Add Cardio actions
+            HStack(spacing: K.Spacing.sm) {
+                if !workout.isCompleted {
+                    if isViewingToday && workout.completionProgress == 0 {
+                        Button {
+                            withAnimation(K.Animation.fast) {
+                                restDaySettings.toggleTempRestDay(Date())
+                                // Shift schedule so tomorrow picks up this workout
+                                if let dayIdx = effectiveDayIndex {
+                                    let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+                                    setScheduleAnchor(dayIndex: dayIdx, date: tomorrow)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: K.Spacing.xs) {
+                                Image(systemName: "bed.double")
+                                    .font(.system(size: 11))
+                                Text("Rest Day")
+                                    .font(.keelCaption)
+                            }
+                            .foregroundStyle(K.Colors.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, K.Spacing.sm)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: K.Radius.sharp)
+                                    .stroke(K.Colors.surfaceBorder, lineWidth: 0.5)
+                            )
                         }
-                    } label: {
-                        HStack(spacing: K.Spacing.xs) {
-                            Image(systemName: "bed.double")
-                                .font(.system(size: 11))
-                            Text("Rest Day")
-                                .font(.keelCaption)
+
+                        Button {
+                            showSkipConfirm = true
+                        } label: {
+                            HStack(spacing: K.Spacing.xs) {
+                                Image(systemName: "forward.fill")
+                                    .font(.system(size: 11))
+                                Text("Skip")
+                                    .font(.keelCaption)
+                            }
+                            .foregroundStyle(K.Colors.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, K.Spacing.sm)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: K.Radius.sharp)
+                                    .stroke(K.Colors.surfaceBorder, lineWidth: 0.5)
+                            )
                         }
-                        .foregroundStyle(K.Colors.secondary)
-                        .padding(.horizontal, K.Spacing.md)
-                        .padding(.vertical, K.Spacing.sm)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: K.Radius.sharp)
-                                .stroke(K.Colors.surfaceBorder, lineWidth: 0.5)
-                        )
                     }
 
                     Button {
-                        showSkipConfirm = true
+                        showCompleteAllConfirm = true
                     } label: {
                         HStack(spacing: K.Spacing.xs) {
-                            Image(systemName: "forward.fill")
+                            Image(systemName: "checkmark.circle")
                                 .font(.system(size: 11))
-                            Text("Skip")
+                            Text("Mark All Done")
                                 .font(.keelCaption)
                         }
-                        .foregroundStyle(K.Colors.secondary)
-                        .padding(.horizontal, K.Spacing.md)
+                        .foregroundStyle(K.Colors.accent)
+                        .frame(maxWidth: .infinity)
                         .padding(.vertical, K.Spacing.sm)
                         .overlay(
                             RoundedRectangle(cornerRadius: K.Radius.sharp)
-                                .stroke(K.Colors.surfaceBorder, lineWidth: 0.5)
+                                .stroke(K.Colors.accent.opacity(0.3), lineWidth: 0.5)
                         )
                     }
-
-                    Spacer()
                 }
-                .padding(.top, K.Spacing.xs)
+
+                Button {
+                    showAddCardio = true
+                } label: {
+                    HStack(spacing: K.Spacing.xs) {
+                        Image(systemName: "plus.circle")
+                            .font(.system(size: 11))
+                        Text("Add Cardio")
+                            .font(.keelCaption)
+                    }
+                    .foregroundStyle(K.Colors.accent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, K.Spacing.sm)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: K.Radius.sharp)
+                            .stroke(K.Colors.accent.opacity(0.3), lineWidth: 0.5)
+                    )
+                }
             }
+            .padding(.top, K.Spacing.xs)
         }
     }
 
@@ -593,6 +740,7 @@ struct TodayView: View {
                             Button {
                                 withAnimation(K.Animation.fast) {
                                     restDaySettings.toggleTempRestDay(Date())
+                                    clearScheduleAnchor()
                                 }
                             } label: {
                                 HStack(spacing: K.Spacing.sm) {
@@ -652,6 +800,7 @@ struct TodayView: View {
                             .foregroundStyle(K.Colors.tertiary)
                     }
                     .frame(maxWidth: .infinity)
+                    .padding(.horizontal, K.Spacing.lg)
                 }
             }
         }
@@ -727,6 +876,26 @@ struct TodayView: View {
         }
     }
 
+    private func completeExercise(_ exercise: Exercise, workout: Workout) {
+        let service = ProgramService(modelContext: modelContext)
+        service.markExerciseComplete(exercise)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+
+        let isCurrentDayAndWeek = selectedWeekOverride == nil && selectedDayIndex == nil
+        if !workoutSession.isSessionActive && isCurrentDayAndWeek {
+            workoutSession.startSession()
+        }
+
+        let allDone = workout.sortedExercises.allSatisfy { ex in
+            ex.sortedSetLogs.allSatisfy(\.isCompleted)
+        }
+        if allDone && !workout.isCompleted {
+            service.completeWorkout(workout, bodyWeight: healthKitService.latestBodyWeight)
+            workoutSession.endSession()
+            showCompletionAlert = true
+        }
+    }
+
     private func skipExercise(_ exercise: Exercise, workout: Workout) {
         let service = ProgramService(modelContext: modelContext)
         service.skipExercise(exercise)
@@ -752,6 +921,29 @@ struct TodayView: View {
     private func uncompleteSet(_ setLog: SetLog) {
         let service = ProgramService(modelContext: modelContext)
         service.unmarkSetComplete(setLog)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    private func addDropSet(to exercise: Exercise) {
+        let lastWorkingWeight = exercise.sortedSetLogs
+            .last(where: { $0.setType == .working || $0.setType == .dropSet })?.weight
+        let nextSetNumber = exercise.setLogs.count
+        let dropSet = SetLog(
+            setNumber: nextSetNumber,
+            setType: .dropSet,
+            weight: lastWorkingWeight,
+            reps: nil
+        )
+        dropSet.exercise = exercise
+        exercise.setLogs.append(dropSet)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
+    private func deleteDropSet(_ setLog: SetLog, from exercise: Exercise) {
+        guard setLog.setType == .dropSet else { return }
+        exercise.setLogs.removeAll { $0.id == setLog.id }
+        modelContext.delete(setLog)
+        try? modelContext.save()
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 

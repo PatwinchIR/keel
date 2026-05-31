@@ -463,7 +463,224 @@ private extension Double {
     }
 }
 
-#Preview {
+// MARK: - Dumbbell Visual View
+
+struct DumbbellVisualView: View {
+    let weight: Double
+    var unit: WeightUnit = .lbs
+
+    private var conversionText: String {
+        if unit == .lbs {
+            let kg = weight / 2.205
+            return "≈ \(kg.clean) kg"
+        } else {
+            let lbs = weight * 2.205
+            return "≈ \(lbs.clean) lbs"
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: K.Spacing.sm) {
+            // Weight label
+            HStack(spacing: K.Spacing.xs) {
+                Text(weight.clean)
+                    .font(.system(.caption, design: .monospaced, weight: .bold))
+                    .foregroundStyle(K.Colors.primary)
+                Text(unit == .lbs ? "lbs/db" : "kg/db")
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(K.Colors.secondary)
+                Text(conversionText)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(K.Colors.tertiary)
+            }
+
+            // Dumbbell graphic
+            dumbbellCanvas
+
+            // Per-hand label
+            Text("per dumbbell")
+                .font(.system(.caption2, design: .monospaced))
+                .foregroundStyle(K.Colors.tertiary)
+        }
+        .padding(K.Spacing.md)
+        .background(K.Colors.surface)
+        .clipShape(RoundedRectangle(cornerRadius: K.Radius.sharp))
+        .overlay(
+            RoundedRectangle(cornerRadius: K.Radius.sharp)
+                .stroke(K.Colors.surfaceBorder, lineWidth: 0.5)
+        )
+    }
+
+    // MARK: - Dumbbell Canvas
+
+    /// Hex dumbbell dimensions — modeled on rubber hex dumbbells
+    private let headWidth: CGFloat = 42
+    private let headHeight: CGFloat = 58
+    private let handleLength: CGFloat = 50
+    private let handleHeight: CGFloat = 8
+    private let collarWidth: CGFloat = 6
+    private let collarHeight: CGFloat = 16
+    private let knurlSpacing: CGFloat = 3
+
+    private var dumbbellCanvas: some View {
+        Canvas { ctx, size in
+            let cx = size.width / 2
+            let cy = size.height / 2
+
+            let rubberDark = Color(hex: 0x2A2A2A)
+            let rubberMid = Color(hex: 0x3A3A3A)
+            let rubberLight = Color(hex: 0x484848)
+            let metalLight = Color(hex: 0xBBBBBB)
+            let metalMid = Color(hex: 0x999999)
+            let metalDark = Color(hex: 0x777777)
+            let metalVDark = Color(hex: 0x606060)
+
+            // --- Handle (center bar) ---
+            let handleRect = CGRect(
+                x: cx - handleLength / 2,
+                y: cy - handleHeight / 2,
+                width: handleLength,
+                height: handleHeight
+            )
+            ctx.fill(
+                Path(roundedRect: handleRect, cornerRadius: 3),
+                with: .linearGradient(
+                    Gradient(colors: [metalLight, metalDark, metalLight]),
+                    startPoint: CGPoint(x: cx, y: handleRect.minY),
+                    endPoint: CGPoint(x: cx, y: handleRect.maxY)
+                )
+            )
+
+            // Knurl marks on handle
+            let knurlStart = cx - handleLength / 2 + 6
+            let knurlEnd = cx + handleLength / 2 - 6
+            for x in stride(from: knurlStart, through: knurlEnd, by: knurlSpacing) {
+                var line = Path()
+                line.move(to: CGPoint(x: x, y: cy - handleHeight / 2 + 1.5))
+                line.addLine(to: CGPoint(x: x, y: cy + handleHeight / 2 - 1.5))
+                ctx.stroke(line, with: .color(metalVDark.opacity(0.4)), lineWidth: 0.5)
+            }
+
+            // --- Both sides ---
+            for dir in [-1.0, 1.0] {
+                // Collar (handle-to-head transition)
+                let collarCenterX = cx + dir * (handleLength / 2 + collarWidth / 2)
+                let collarRect = CGRect(
+                    x: collarCenterX - collarWidth / 2,
+                    y: cy - collarHeight / 2,
+                    width: collarWidth,
+                    height: collarHeight
+                )
+                ctx.fill(
+                    Path(roundedRect: collarRect, cornerRadius: 1.5),
+                    with: .linearGradient(
+                        Gradient(colors: [metalLight, metalVDark, metalLight]),
+                        startPoint: CGPoint(x: collarRect.midX, y: collarRect.minY),
+                        endPoint: CGPoint(x: collarRect.midX, y: collarRect.maxY)
+                    )
+                )
+                ctx.stroke(
+                    Path(roundedRect: collarRect, cornerRadius: 1.5),
+                    with: .color(Color.black.opacity(0.15)),
+                    lineWidth: 0.5
+                )
+
+                // Hex head
+                let headCenterX = cx + dir * (handleLength / 2 + collarWidth + headWidth / 2)
+                let hexPath = hexagonPath(
+                    center: CGPoint(x: headCenterX, y: cy),
+                    width: headWidth,
+                    height: headHeight
+                )
+
+                // Head fill with gradient
+                ctx.fill(
+                    hexPath,
+                    with: .linearGradient(
+                        Gradient(colors: [rubberLight, rubberDark, rubberMid]),
+                        startPoint: CGPoint(x: headCenterX, y: cy - headHeight / 2),
+                        endPoint: CGPoint(x: headCenterX, y: cy + headHeight / 2)
+                    )
+                )
+
+                // Head border
+                ctx.stroke(
+                    hexPath,
+                    with: .color(Color.black.opacity(0.4)),
+                    lineWidth: 1
+                )
+
+                // Inner bevel highlight
+                let innerHex = hexagonPath(
+                    center: CGPoint(x: headCenterX, y: cy),
+                    width: headWidth - 5,
+                    height: headHeight - 5
+                )
+                ctx.stroke(
+                    innerHex,
+                    with: .color(Color.white.opacity(0.06)),
+                    lineWidth: 0.5
+                )
+
+                // Weight label plate (silver inset rectangle)
+                let labelW: CGFloat = 22
+                let labelH: CGFloat = 14
+                let labelRect = CGRect(
+                    x: headCenterX - labelW / 2,
+                    y: cy - labelH / 2,
+                    width: labelW,
+                    height: labelH
+                )
+                ctx.fill(
+                    Path(roundedRect: labelRect, cornerRadius: 1.5),
+                    with: .linearGradient(
+                        Gradient(colors: [metalLight, metalMid]),
+                        startPoint: CGPoint(x: labelRect.midX, y: labelRect.minY),
+                        endPoint: CGPoint(x: labelRect.midX, y: labelRect.maxY)
+                    )
+                )
+                ctx.stroke(
+                    Path(roundedRect: labelRect, cornerRadius: 1.5),
+                    with: .color(Color.black.opacity(0.2)),
+                    lineWidth: 0.5
+                )
+
+                // Weight number on label
+                let label = weight.clean
+                ctx.draw(
+                    Text(label)
+                        .font(.system(size: 8, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(hex: 0x333333)),
+                    at: CGPoint(x: headCenterX, y: cy),
+                    anchor: .center
+                )
+            }
+        }
+        .frame(height: 80)
+    }
+
+    /// Creates a hexagon path (flat-top orientation, like a hex dumbbell viewed from the side)
+    private func hexagonPath(center: CGPoint, width: CGFloat, height: CGFloat) -> Path {
+        let hw = width / 2
+        let hh = height / 2
+        let flatW = width * 0.35  // width of the flat top/bottom edges
+
+        var path = Path()
+        // Start from top-left of flat edge, go clockwise
+        path.move(to: CGPoint(x: center.x - flatW, y: center.y - hh))       // top-left
+        path.addLine(to: CGPoint(x: center.x + flatW, y: center.y - hh))     // top-right
+        path.addLine(to: CGPoint(x: center.x + hw, y: center.y))             // right
+        path.addLine(to: CGPoint(x: center.x + flatW, y: center.y + hh))     // bottom-right
+        path.addLine(to: CGPoint(x: center.x - flatW, y: center.y + hh))     // bottom-left
+        path.addLine(to: CGPoint(x: center.x - hw, y: center.y))             // left
+        path.closeSubpath()
+        return path
+    }
+}
+
+// MARK: - Previews
+
+#Preview("Barbell") {
     VStack(spacing: 20) {
         let heavy = PlateCalculator.calculate(
             targetWeight: 405,
@@ -478,6 +695,18 @@ private extension Double {
             availablePlates: [25, 20, 15, 10, 5, 2.5, 1.25]
         )
         PlateVisualView(breakdown: kgLoad, unit: .kg)
+    }
+    .padding()
+    .background(K.Colors.background)
+    .preferredColorScheme(.light)
+}
+
+#Preview("Dumbbell") {
+    VStack(spacing: 20) {
+        DumbbellVisualView(weight: 50, unit: .lbs)
+        DumbbellVisualView(weight: 20, unit: .lbs)
+        DumbbellVisualView(weight: 100, unit: .lbs)
+        DumbbellVisualView(weight: 22.5, unit: .kg)
     }
     .padding()
     .background(K.Colors.background)

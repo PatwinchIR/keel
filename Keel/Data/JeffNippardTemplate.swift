@@ -91,7 +91,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE10",
                 restPeriod: "1-2 min",
                 notes: "10 reps with good control + 2 reps with moderate cheating/momentum",
-                substitutions: ["DB curl", "Cable curl"]
+                substitutions: ["DB curl", "Cable curl"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -149,7 +150,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE6",
                 restPeriod: "1-2 min",
                 notes: "Press your pinky into the bar harder than your pointer finger",
-                substitutions: ["DB curl", "Cable curl"]
+                substitutions: ["DB curl", "Cable curl"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -217,7 +219,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE9",
                 restPeriod: "1-2 min",
                 notes: "Press your pinky into the bar harder than your pointer finger",
-                substitutions: ["DB curl", "Cable curl"]
+                substitutions: ["DB curl", "Cable curl"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -311,7 +314,8 @@ struct JeffNippardTemplate {
                 rpeTarget: week <= 2 ? "RPE9" : "RPE10",
                 restPeriod: "1-2 min",
                 notes: "Dropset. Drop weight by ~50% on second 15 reps. 30 reps total.",
-                substitutions: ["DB curl", "Cable curl"]
+                substitutions: ["DB curl", "Cable curl"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -369,7 +373,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpe,
                 restPeriod: "2-3 min",
                 notes: "Hip thrust if glutes are priority, RDL if hamstrings are priority. Focus on mind muscle connection.",
-                substitutions: ["Stiff leg deadlift", "Glute bridge"]
+                substitutions: ["Stiff leg deadlift", "Glute bridge"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -421,7 +426,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpe,
                 restPeriod: "1-2 min",
                 notes: "Shrug up and in, pull shoulders up to ears!",
-                substitutions: ["Smith machine shrug", "DB shrug"]
+                substitutions: ["Smith machine shrug", "DB shrug"],
+                isBarbell: true
             )); idx += 1
 
         } else if week == deloadWeek {
@@ -444,7 +450,7 @@ struct JeffNippardTemplate {
                 targetReps: "3", loadType: .percentage, percentage: 0.75,
                 percentageOf: .deadlift, restPeriod: "2-3 min",
                 notes: "Explosive reps off the floor - should feel light and fast",
-                substitutions: ["Sumo deadlift"]
+                substitutions: ["Sumo deadlift"], isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -495,7 +501,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE6",
                 restPeriod: "1-2 min",
                 notes: "Shrug up and in, pull shoulders up to ears!",
-                substitutions: ["Smith machine shrug", "DB shrug"]
+                substitutions: ["Smith machine shrug", "DB shrug"],
+                isBarbell: true
             )); idx += 1
 
         } else if week == amrapWeek {
@@ -522,7 +529,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE5",
                 restPeriod: "2-3 min",
                 notes: "Very light weight to avoid interference with deadlift AMRAPs on Day 4",
-                substitutions: ["Stiff leg deadlift", "Glute bridge"]
+                substitutions: ["Stiff leg deadlift", "Glute bridge"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -573,7 +581,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE10",
                 restPeriod: "1-2 min",
                 notes: "Shrug up and in, pull shoulders up to ears!",
-                substitutions: ["Smith machine shrug", "DB shrug"]
+                substitutions: ["Smith machine shrug", "DB shrug"],
+                isBarbell: true
             )); idx += 1
 
         } else {
@@ -632,7 +641,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpeModerate,
                 restPeriod: "2-3 min",
                 notes: "Hip thrust if glutes are priority, RDL if hamstrings are priority. Focus on mind muscle connection.",
-                substitutions: ["Stiff leg deadlift", "Glute bridge"]
+                substitutions: ["Stiff leg deadlift", "Glute bridge"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -683,7 +693,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpeModerate,
                 restPeriod: "1-2 min",
                 notes: "Shrug up and in, pull shoulders up to ears!",
-                substitutions: ["Smith machine shrug", "DB shrug"]
+                substitutions: ["Smith machine shrug", "DB shrug"],
+                isBarbell: true
             )); idx += 1
         }
 
@@ -771,7 +782,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpeMod,
                 restPeriod: "2-3 min",
                 notes: "Pin your lower chest against the top of an incline bench",
-                substitutions: ["Chest-supported T-bar row", "Seal row"]
+                substitutions: ["Chest-supported T-bar row", "Seal row"],
+                isDumbbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -1060,7 +1072,8 @@ struct JeffNippardTemplate {
                     rpeTarget: "RPE7",
                     restPeriod: "2-3 min",
                     notes: "Constant tension reps, touch bar to chest",
-                    substitutions: ["Dip", "Close-grip bench press"]
+                    substitutions: ["Dip", "Close-grip bench press"],
+                    isBarbell: true
                 )); idx += 1
             } else {
                 exercises.append(ExerciseBlueprint(
@@ -1154,7 +1167,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpeMid,
                 restPeriod: "1-2 min",
                 notes: "Arc the bar back behind your head, keep constant tension on triceps",
-                substitutions: ["Floor press", "Pin press", "JM press"]
+                substitutions: ["Floor press", "Pin press", "JM press"],
+                isBarbell: true
             )); idx += 1
 
         } else if isBlock2.contains(week) {
@@ -1171,7 +1185,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpe,
                 restPeriod: "2-3 min",
                 notes: "Constant tension reps, touch bar to chest",
-                substitutions: ["Dip", "Close-grip bench press"]
+                substitutions: ["Dip", "Close-grip bench press"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -1250,7 +1265,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpe,
                 restPeriod: "1-2 min",
                 notes: "Arc the bar back behind your head, keep constant tension on triceps",
-                substitutions: ["Floor press", "Pin press", "JM press"]
+                substitutions: ["Floor press", "Pin press", "JM press"],
+                isBarbell: true
             )); idx += 1
 
         } else {
@@ -1265,7 +1281,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE7",
                 restPeriod: "2-3 min",
                 notes: "Constant tension reps, touch bar to chest",
-                substitutions: ["Dip", "Close-grip bench press"]
+                substitutions: ["Dip", "Close-grip bench press"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -1344,7 +1361,8 @@ struct JeffNippardTemplate {
                 rpeTarget: "RPE6",
                 restPeriod: "1-2 min",
                 notes: "Arc the bar back behind your head, keep constant tension on triceps",
-                substitutions: ["Floor press", "Pin press", "JM press"]
+                substitutions: ["Floor press", "Pin press", "JM press"],
+                isBarbell: true
             )); idx += 1
         }
 
@@ -1388,7 +1406,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpe,
                 restPeriod: "1-3 min",
                 notes: "Keep a flat back, pull your elbows back at 45 degree angle",
-                substitutions: ["Barbell row", "Chest-supported row"]
+                substitutions: ["Barbell row", "Chest-supported row"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -1414,7 +1433,8 @@ struct JeffNippardTemplate {
                 rpeTarget: rpe,
                 restPeriod: "1-2 min",
                 notes: "First 7 reps bottom half of ROM, next 7 reps top half of ROM, last 7 reps full ROM",
-                substitutions: ["DB curl 21s", "Cable curl 21s"]
+                substitutions: ["DB curl 21s", "Cable curl 21s"],
+                isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -1463,7 +1483,7 @@ struct JeffNippardTemplate {
                 targetReps: "2", loadType: .percentage, percentage: 0.85,
                 percentageOf: .bench, restPeriod: "1-2 min",
                 notes: "Practice set up and explosive technique for AMRAPs next week",
-                substitutions: ["DB press", "Machine chest press"]
+                substitutions: ["DB press", "Machine chest press"], isBarbell: true
             )); idx += 1
 
             exercises.append(ExerciseBlueprint(
@@ -1796,86 +1816,101 @@ struct JeffNippardTemplate {
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "4", loadType: .percentage, percentage: 0.775,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 2:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "6", loadType: .percentage, percentage: 0.775,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 3:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "4", loadType: .percentage, percentage: 0.80,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 4:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "5", loadType: .percentage, percentage: 0.80,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 5:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "3-5", loadType: .percentage, percentage: 0.875,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "5", loadType: .percentage, percentage: 0.75,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 6:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "2", loadType: .percentage, percentage: 0.90,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "3", loadType: .percentage, percentage: 0.85,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 7:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "6-8", loadType: .percentage, percentage: 0.80,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "8", loadType: .percentage, percentage: 0.70,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 8:
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "2", loadType: .percentage, percentage: 0.925,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "2", loadType: .percentage, percentage: 0.85,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 9: // Deload
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "4", loadType: .percentage, percentage: 0.75,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 10: // AMRAP
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "AMRAP", loadType: .percentage, percentage: 0.90,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: "As many reps as possible (AMRAP) - Always use a spotter and good technique", substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: "As many reps as possible (AMRAP) - Always use a spotter and good technique", substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Back Squat", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "6", loadType: .percentage, percentage: 0.75,
-                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .squat, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         default:
             break
@@ -1897,66 +1932,77 @@ struct JeffNippardTemplate {
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "3", loadType: .percentage, percentage: 0.85,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 2:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "5", loadType: .percentage, percentage: 0.80,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 3:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "3", loadType: .percentage, percentage: 0.85,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 4:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "5", loadType: .percentage, percentage: 0.80,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 5:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "3", loadType: .percentage, percentage: 0.875,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 6:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "5", loadType: .percentage, percentage: 0.85,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 7:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "10", loadType: .percentage, percentage: 0.75,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 8:
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "2", loadType: .percentage, percentage: 0.90,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 9: // Deload — Day 2 primary
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "3", loadType: .percentage, percentage: 0.80,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 10: // AMRAP
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "AMRAP", loadType: .percentage, percentage: 0.90,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: "As many reps as possible (AMRAP) - Always use a spotter and good technique", substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: "As many reps as possible (AMRAP) - Always use a spotter and good technique", substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Bench Press", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "5", loadType: .percentage, percentage: 0.75,
-                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs
+                percentageOf: .bench, restPeriod: "2-4 min", notes: cueBlock2, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         default:
             break
@@ -1977,88 +2023,103 @@ struct JeffNippardTemplate {
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "2", loadType: .percentage, percentage: 0.85,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 2: // Reset deadlift
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "5", loadType: .percentage, percentage: 0.80,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 3: // Touch-and-go
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "2", loadType: .percentage, percentage: 0.875,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 4: // Reset deadlift
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "5", loadType: .percentage, percentage: 0.80,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 5:
             // Topset: touch-and-go
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "2", loadType: .percentage, percentage: 0.90,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             // Backoff: reset deadlift
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 3,
                 targetReps: "2", loadType: .percentage, percentage: 0.80,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 6:
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "4", loadType: .percentage, percentage: 0.85,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 3,
                 targetReps: "4", loadType: .percentage, percentage: 0.75,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 7:
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "6", loadType: .percentage, percentage: 0.80,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 3,
                 targetReps: "6", loadType: .percentage, percentage: 0.70,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 8:
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "2", loadType: .percentage, percentage: 0.95,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 1,
                 targetReps: "3", loadType: .percentage, percentage: 0.85,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 9: // Deload — Day 4 primary
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "2", loadType: .percentage, percentage: 0.80,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 10: // AMRAP
             result.append(ExerciseBlueprint(
                 name: "Deadlift", orderIndex: idx, tag: .topset, warmupSets: 3, workingSets: 1,
                 targetReps: "AMRAP", loadType: .percentage, percentage: 0.90,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: "As many reps as possible (AMRAP) - Always use a spotter and good technique", substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: "As many reps as possible (AMRAP) - Always use a spotter and good technique", substitutions: subs,
+                isBarbell: true
             )); idx += 1
             result.append(ExerciseBlueprint(
                 name: "Reset Deadlift", orderIndex: idx, tag: .backoff, warmupSets: 0, workingSets: 2,
                 targetReps: "5", loadType: .percentage, percentage: 0.75,
-                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs
+                percentageOf: .deadlift, restPeriod: "3-5 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         default:
             break
@@ -2079,62 +2140,72 @@ struct JeffNippardTemplate {
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "6", loadType: .percentage, percentage: 0.75,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 2:
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "10", loadType: .percentage, percentage: 0.65,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 3:
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "6", loadType: .percentage, percentage: 0.775,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 4:
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "10", loadType: .percentage, percentage: 0.675,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 5: // Day 5 primary: 3ws x8 @ 80%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 3,
                 targetReps: "8", loadType: .percentage, percentage: 0.80,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 6: // Day 5 primary: 4ws x4 @ 82.5%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "4", loadType: .percentage, percentage: 0.825,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 7: // Day 5 primary: 4ws x6 @ 80%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "6", loadType: .percentage, percentage: 0.80,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 8: // Day 5 primary: 5ws x3 @ 87.5%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 5,
                 targetReps: "3", loadType: .percentage, percentage: 0.875,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 9: // Deload
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "6", loadType: .percentage, percentage: 0.75,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 10:
             // 75-80% x10 x4
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 3, workingSets: 4,
                 targetReps: "10", loadType: .percentage, percentage: 0.775,
-                percentageOf: .ohp, rpeTarget: "75-80%", restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, rpeTarget: "75-80%", restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         default:
             break
@@ -2155,25 +2226,29 @@ struct JeffNippardTemplate {
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 2, workingSets: 4,
                 targetReps: "6", loadType: .percentage, percentage: 0.80,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 6: // 4ws x8 @ 75%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 2, workingSets: 4,
                 targetReps: "8", loadType: .percentage, percentage: 0.75,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 7: // 4ws x10 @ 65%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 2, workingSets: 4,
                 targetReps: "10", loadType: .percentage, percentage: 0.65,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         case 8: // 4ws x5 @ 80%
             result.append(ExerciseBlueprint(
                 name: "Overhead Press", orderIndex: idx, warmupSets: 2, workingSets: 4,
                 targetReps: "5", loadType: .percentage, percentage: 0.80,
-                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs
+                percentageOf: .ohp, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+                isBarbell: true
             )); idx += 1
         default:
             break
@@ -2192,7 +2267,8 @@ struct JeffNippardTemplate {
         result.append(ExerciseBlueprint(
             name: "Bench Press", orderIndex: idx, warmupSets: 2, workingSets: 3,
             targetReps: "4", loadType: .percentage, percentage: 0.70,
-            percentageOf: .bench, restPeriod: "2-3 min", notes: cue, substitutions: subs
+            percentageOf: .bench, restPeriod: "2-3 min", notes: cue, substitutions: subs,
+            isBarbell: true
         )); idx += 1
 
         return result

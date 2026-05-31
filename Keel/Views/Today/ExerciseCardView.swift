@@ -9,8 +9,11 @@ struct ExerciseCardView: View {
     var onSetUncomplete: ((SetLog) -> Void)? = nil
     var onSetSkip: ((SetLog) -> Void)? = nil
     var onSkipExercise: (() -> Void)? = nil
+    var onCompleteExercise: (() -> Void)? = nil
     let onLongPress: () -> Void
     var onStartRest: ((Int) -> Void)? = nil
+    var onAddDropSet: (() -> Void)? = nil
+    var onDeleteDropSet: ((SetLog) -> Void)? = nil
     var previousSets: [SetLog]?
 
     @Environment(PlateSettings.self) private var plateSettings
@@ -26,6 +29,7 @@ struct ExerciseCardView: View {
     }
 
     private var currentBreakdown: PlateBreakdown? {
+        guard exercise.isBarbell else { return nil }
         let weight = exercise.sortedSetLogs.first(where: { $0.setType == .working })?.weight ?? calculatedLoad
         guard let w = weight, w > 0 else { return nil }
         return PlateCalculator.calculate(
@@ -50,9 +54,16 @@ struct ExerciseCardView: View {
                 Divider()
                     .background(K.Colors.surfaceBorder)
 
-                // Plate calculator visual
+                // Plate calculator visual (barbell)
                 if let breakdown, !breakdown.platesPerSide.isEmpty {
                     PlateVisualView(breakdown: breakdown, unit: plateSettings.weightUnit)
+                        .padding(.horizontal, K.Spacing.lg)
+                        .padding(.top, K.Spacing.lg)
+                }
+
+                // Dumbbell visual
+                if exercise.isDumbbell, let weight = exercise.sortedSetLogs.first(where: { $0.setType == .working })?.weight ?? calculatedLoad, weight > 0 {
+                    DumbbellVisualView(weight: weight, unit: plateSettings.weightUnit)
                         .padding(.horizontal, K.Spacing.lg)
                         .padding(.top, K.Spacing.lg)
                 }
@@ -157,7 +168,7 @@ struct ExerciseCardView: View {
     @ViewBuilder
     private var completionIndicator: some View {
         let completed = exercise.sortedSetLogs.filter(\.isCompleted).count
-        let total = exercise.totalSets
+        let total = exercise.sortedSetLogs.count
 
         ZStack {
             Circle()
@@ -251,8 +262,26 @@ struct ExerciseCardView: View {
                     displayNumber: displayNum,
                     onComplete: { onSetComplete(setLog) },
                     onUncomplete: { onSetUncomplete?(setLog) },
-                    onSkip: { onSetSkip?(setLog) }
+                    onSkip: { onSetSkip?(setLog) },
+                    onDelete: setLog.setType == .dropSet ? { onDeleteDropSet?(setLog) } : nil
                 )
+            }
+
+            // Add Drop Set button
+            if !allComplete {
+                Button {
+                    onAddDropSet?()
+                } label: {
+                    HStack(spacing: K.Spacing.sm) {
+                        Image(systemName: "plus.circle")
+                            .font(.caption)
+                        Text("Add Drop Set")
+                            .font(.system(.caption, weight: .medium))
+                    }
+                    .foregroundStyle(K.Colors.dropSet)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, K.Spacing.sm)
+                }
             }
 
             // Coaching notes
@@ -268,24 +297,44 @@ struct ExerciseCardView: View {
                 .padding(K.Spacing.lg)
             }
 
-            // Skip exercise button — shown when not all sets are done
+            // Exercise action buttons — shown when not all sets are done
             if !allComplete {
-                Button {
-                    onSkipExercise?()
-                } label: {
-                    HStack(spacing: K.Spacing.sm) {
-                        Image(systemName: "forward.fill")
-                            .font(.caption)
-                        Text("Skip Exercise")
-                            .font(.system(.caption, weight: .medium))
+                HStack(spacing: K.Spacing.sm) {
+                    Button {
+                        onCompleteExercise?()
+                    } label: {
+                        HStack(spacing: K.Spacing.sm) {
+                            Image(systemName: "checkmark.circle")
+                                .font(.caption)
+                            Text("Complete All")
+                                .font(.system(.caption, weight: .medium))
+                        }
+                        .foregroundStyle(K.Colors.accent)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, K.Spacing.sm)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: K.Radius.sharp)
+                                .stroke(K.Colors.accent.opacity(0.3), lineWidth: 1)
+                        )
                     }
-                    .foregroundStyle(K.Colors.tertiary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, K.Spacing.sm)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: K.Radius.sharp)
-                            .stroke(K.Colors.surfaceBorder, lineWidth: 1)
-                    )
+
+                    Button {
+                        onSkipExercise?()
+                    } label: {
+                        HStack(spacing: K.Spacing.sm) {
+                            Image(systemName: "forward.fill")
+                                .font(.caption)
+                            Text("Skip")
+                                .font(.system(.caption, weight: .medium))
+                        }
+                        .foregroundStyle(K.Colors.tertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, K.Spacing.sm)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: K.Radius.sharp)
+                                .stroke(K.Colors.surfaceBorder, lineWidth: 1)
+                        )
+                    }
                 }
                 .padding(.horizontal, K.Spacing.lg)
                 .padding(.top, K.Spacing.sm)
@@ -329,6 +378,7 @@ struct SetRowView: View {
     let onComplete: () -> Void
     var onUncomplete: (() -> Void)? = nil
     var onSkip: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
     @State private var showNote = false
     @FocusState private var isInputFocused: Bool
 
@@ -336,10 +386,16 @@ struct SetRowView: View {
         VStack(spacing: 0) {
             HStack {
                 // Set label
-                Text(setLog.setType == .warmup ? "W\(displayNumber ?? (setLog.setNumber + 1))" : "S\(displayNumber ?? (setLog.setNumber + 1))")
-
+                Text({
+                    let num = displayNumber ?? (setLog.setNumber + 1)
+                    switch setLog.setType {
+                    case .warmup: return "W\(num)"
+                    case .working: return "S\(num)"
+                    case .dropSet: return "D\(num)"
+                    }
+                }())
                     .font(.system(size: 13, weight: .medium, design: .monospaced))
-                    .foregroundStyle(setLog.setType == .warmup ? K.Colors.tertiary : K.Colors.secondary)
+                    .foregroundStyle(setLog.setType == .warmup ? K.Colors.tertiary : (setLog.setType == .dropSet ? K.Colors.dropSet : K.Colors.secondary))
                     .frame(width: 40, alignment: .leading)
 
                 // Weight (with unit label)
@@ -374,18 +430,30 @@ struct SetRowView: View {
                     .focused($isInputFocused)
                     .frame(width: 50)
 
-                // Action buttons (skip + complete/uncomplete)
+                // Action buttons (skip/delete + complete/uncomplete)
                 HStack(spacing: 0) {
-                    // Skip button (only for incomplete sets, but always reserve space)
                     if !setLog.isCompleted {
-                        Button {
-                            onSkip?()
-                        } label: {
-                            Image(systemName: "forward.fill")
-                                .font(.system(size: 11))
-                                .foregroundStyle(K.Colors.tertiary)
+                        if let onDelete {
+                            // Delete button for drop sets
+                            Button {
+                                onDelete()
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(K.Colors.error)
+                            }
+                            .frame(width: 28)
+                        } else {
+                            // Skip button for warmup/working sets
+                            Button {
+                                onSkip?()
+                            } label: {
+                                Image(systemName: "forward.fill")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(K.Colors.tertiary)
+                            }
+                            .frame(width: 28)
                         }
-                        .frame(width: 28)
                     } else {
                         Spacer()
                             .frame(width: 28)
@@ -412,7 +480,11 @@ struct SetRowView: View {
             }
             .padding(.horizontal, K.Spacing.lg)
             .padding(.vertical, K.Spacing.sm)
-            .background(setLog.setType == .warmup ? K.Colors.warmup.opacity(0.3) : Color.clear)
+            .background(
+                setLog.setType == .warmup ? K.Colors.warmup.opacity(0.3) :
+                setLog.setType == .dropSet ? K.Colors.dropSet.opacity(0.12) :
+                Color.clear
+            )
             .opacity(setLog.isSkipped ? 0.4 : 1.0)
             .onTapGesture(count: 2) {
                 showNote.toggle()
@@ -433,13 +505,6 @@ struct SetRowView: View {
                 }
                 .padding(.horizontal, K.Spacing.lg)
                 .padding(.bottom, K.Spacing.xs)
-            }
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { isInputFocused = false }
-                    .foregroundStyle(K.Colors.accent)
             }
         }
     }

@@ -113,7 +113,7 @@ enum CompoundLift: String, Codable, CaseIterable, Identifiable {
 }
 
 enum SetType: String, Codable {
-    case warmup, working
+    case warmup, working, dropSet
 }
 
 enum CardioType: String, Codable, CaseIterable, Identifiable {

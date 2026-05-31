@@ -57,6 +57,7 @@ final class ProgramService {
                         substitutions: exBP.substitutions,
                         isBodyweight: exBP.isBodyweight,
                         isDumbbell: exBP.isDumbbell,
+                        isBarbell: exBP.isBarbell,
                         muscleGroups: exBP.muscleGroups
                     )
                     exercise.workout = workout
@@ -218,6 +219,51 @@ final class ProgramService {
     }
 
     /// One-time rename of exercise names to match CompoundLift.displayName
+    /// One-time migration: set isBarbell flag on exercises created before the flag existed.
+    func migrateExerciseFlags() {
+        let key = "keel_exerciseFlagsMigrated"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        guard let program = activeProgram() else { return }
+
+        let barbellNames: Set<String> = [
+            "Back Squat", "Bench Press", "Deadlift", "Reset Deadlift",
+            "Overhead Press", "Barbell Hip Thrust", "Barbell RDL",
+            "Decline Bench Press", "Pendlay Row", "Hex Bar Shrug",
+            "EZ Bar Skull Crusher", "Supinated EZ Bar Curl", "EZ Bar Curl 21s"
+        ]
+
+        var changed = false
+        for workout in program.workouts {
+            for exercise in workout.exercises {
+                if barbellNames.contains(exercise.name) && !exercise.isBarbell {
+                    exercise.isBarbell = true
+                    changed = true
+                }
+            }
+        }
+        if changed { try? modelContext.save() }
+        UserDefaults.standard.set(true, forKey: key)
+    }
+
+    /// One-time migration: mark workouts as completed if all sets are already done.
+    func migrateCompletedWorkouts() {
+        let key = "keel_completedWorkoutsMigrated"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        guard let program = activeProgram() else { return }
+
+        var changed = false
+        for workout in program.workouts where !workout.isCompleted {
+            let allSets = workout.exercises.flatMap(\.setLogs)
+            if !allSets.isEmpty && allSets.allSatisfy(\.isCompleted) {
+                workout.isCompleted = true
+                workout.completedAt = allSets.compactMap(\.completedAt).max() ?? Date()
+                changed = true
+            }
+        }
+        if changed { try? modelContext.save() }
+        UserDefaults.standard.set(true, forKey: key)
+    }
+
     func migrateExerciseNames() {
         let renames = ["Barbell Bench Press": "Bench Press"]
         guard let program = activeProgram() else { return }
@@ -375,6 +421,25 @@ final class ProgramService {
         // Update the live snapshot so partial workouts are always captured
         if let exercise = setLog.exercise,
            let workout = exercise.workout,
+           let program = workout.program {
+            snapshotWorkout(workout, program: program)
+        }
+    }
+
+    func markExerciseComplete(_ exercise: Exercise) {
+        let now = Date()
+        for setLog in exercise.setLogs where !setLog.isCompleted {
+            setLog.isCompleted = true
+            setLog.completedAt = now
+        }
+
+        if let workout = exercise.workout, workout.startedAt == nil {
+            workout.startedAt = now
+        }
+
+        try? modelContext.save()
+
+        if let workout = exercise.workout,
            let program = workout.program {
             snapshotWorkout(workout, program: program)
         }

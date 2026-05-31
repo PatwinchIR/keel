@@ -19,6 +19,7 @@ final class Exercise {
     var substitutions: [String]
     var isBodyweight: Bool = false
     var isDumbbell: Bool = false
+    var isBarbell: Bool = false
     var muscleGroupsRaw: [String] = []
     var activeSubstitution: String?
     var workout: Workout?
@@ -98,6 +99,7 @@ final class Exercise {
         substitutions: [String] = [],
         isBodyweight: Bool = false,
         isDumbbell: Bool = false,
+        isBarbell: Bool = false,
         muscleGroups: [MuscleGroup] = []
     ) {
         self.id = UUID()
@@ -116,6 +118,7 @@ final class Exercise {
         self.substitutions = substitutions
         self.isBodyweight = isBodyweight
         self.isDumbbell = isDumbbell
+        self.isBarbell = isBarbell
         self.muscleGroupsRaw = muscleGroups.map(\.rawValue)
         self.activeSubstitution = nil
         self.setLogs = []
