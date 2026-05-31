@@ -2,8 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSFocusStatusUsageDescription</key>
-	<string>Keel uses Focus status to automatically track your workout when you start exercising on Apple Watch.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SpaceGrotesk-Light.ttf</string>
