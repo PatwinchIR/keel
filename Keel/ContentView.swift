@@ -1,4 +1,50 @@
 import SwiftUI
+import UIKit
+
+// MARK: - Global tap-to-dismiss-keyboard
+
+/// UITapGestureRecognizer installed on every UIWindow so a tap anywhere outside
+/// an editable control resigns first responder. `cancelsTouchesInView = false`
+/// lets all underlying buttons/links/text fields keep working; the delegate
+/// skips touches that landed on a `UIControl` so tapping a TextField focuses it
+/// instead of dismissing the keyboard.
+@MainActor
+private final class KeyboardDismissDelegate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = KeyboardDismissDelegate()
+
+    @objc func dismiss() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil, from: nil, for: nil
+        )
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var view = touch.view
+        while let v = view {
+            if v is UIControl { return false }
+            view = v.superview
+        }
+        return true
+    }
+}
+
+@MainActor
+private func installGlobalKeyboardDismissOnTap() {
+    let delegate = KeyboardDismissDelegate.shared
+    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+        for window in scene.windows {
+            let already = window.gestureRecognizers?.contains {
+                ($0 as? UITapGestureRecognizer)?.delegate === delegate
+            } ?? false
+            guard !already else { continue }
+            let tap = UITapGestureRecognizer(target: delegate, action: #selector(KeyboardDismissDelegate.dismiss))
+            tap.cancelsTouchesInView = false
+            tap.delegate = delegate
+            window.addGestureRecognizer(tap)
+        }
+    }
+}
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -19,8 +65,21 @@ struct ContentView: View {
         _workoutSessionService = State(initialValue: WorkoutSessionService(healthStore: hks.healthStore))
     }
 
+    private var isDevBuild: Bool {
+        Bundle.main.bundleIdentifier?.hasSuffix(".dev") == true
+    }
+
     var body: some View {
         VStack(spacing: 0) {
+            if isDevBuild {
+                Text("DEV")
+                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                    .tracking(2)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 2)
+                    .background(Color(red: 0.72, green: 0.16, blue: 0.55))
+            }
             if workoutSessionService.isSessionActive {
                 LiveWorkoutBanner(
                     workoutService: workoutSessionService,
@@ -71,12 +130,14 @@ struct ContentView: View {
                 service.migrateExerciseFlags()
                 service.migrateCompletedWorkouts()
                 service.checkWeekTransition()
+                ExerciseCatalogService(modelContext: modelContext).seedIfNeeded()
             }
         }
         .onChange(of: workoutSessionService.isSessionActive) { _, isActive in
             UIApplication.shared.isIdleTimerDisabled = isActive
         }
         .onAppear {
+            installGlobalKeyboardDismissOnTap()
             let appearance = UITabBarAppearance()
             appearance.configureWithOpaqueBackground()
             appearance.backgroundColor = UIColor(K.Colors.surface)

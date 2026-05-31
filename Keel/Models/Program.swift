@@ -112,3 +112,58 @@ final class Block {
         self.blockDescription = description
     }
 }
+
+// MARK: - Program → TemplateBlueprint
+
+extension Program {
+    /// Reverse of `ProgramService.createProgramFromBlueprint`. Used by the builder
+    /// to open an existing program in edit mode without writing a second authoring path.
+    func toBlueprint() -> TemplateBlueprint {
+        let blockBPs = blocks.map {
+            BlockBlueprint(
+                name: $0.name,
+                weekStart: $0.weekStart,
+                weekEnd: $0.weekEnd,
+                description: $0.blockDescription
+            )
+        }
+        let weekBPs: [WeekBlueprint] = (1...totalWeeks).map { weekNum in
+            let workoutBPs = workoutsForWeek(weekNum).map { workout in
+                WorkoutBlueprint(
+                    name: workout.name,
+                    dayIndex: workout.dayIndex,
+                    exercises: workout.sortedExercises.enumerated().map { i, ex in
+                        ExerciseBlueprint(
+                            name: ex.name,
+                            orderIndex: i,
+                            tag: ex.tag,
+                            warmupSets: ex.warmupSets,
+                            workingSets: ex.workingSets,
+                            targetReps: ex.targetReps,
+                            loadType: ex.loadType,
+                            percentage: ex.percentage,
+                            percentageOf: ex.percentageOf,
+                            rpeTarget: ex.rpeTarget,
+                            restPeriod: ex.restPeriod,
+                            notes: ex.notes,
+                            substitutions: ex.substitutions,
+                            isBodyweight: ex.isBodyweight,
+                            isDumbbell: ex.isDumbbell,
+                            isBarbell: ex.isBarbell,
+                            muscleGroups: ex.muscleGroups.isEmpty ? nil : ex.muscleGroups
+                        )
+                    }
+                )
+            }
+            return WeekBlueprint(weekNumber: weekNum, workouts: workoutBPs)
+        }
+        return TemplateBlueprint(
+            name: name,
+            description: nil,
+            totalWeeks: totalWeeks,
+            defaultTrainingDays: trainingDays,
+            blocks: blockBPs,
+            weeks: weekBPs
+        )
+    }
+}

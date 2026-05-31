@@ -103,6 +103,12 @@
 		E6D40813FDF666964E4B4B58 /* PlateCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0889B9D9F732834D0154B776 /* PlateCalculator.swift */; };
 		E6E31B9DF252B8118BCA689B /* WorkoutHistoryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2DFE339B8ECD87CBD3FACF /* WorkoutHistoryDetailView.swift */; };
 		E7D17852ED02D9F87BFB5D89 /* AddCardioSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A221DE4C84F89E2C7BC191 /* AddCardioSheet.swift */; };
+		EC08C1852FCBF66300111A6E /* ExerciseDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC08C1842FCBF66300111A6E /* ExerciseDefinition.swift */; };
+		EC08C1862FCBF66300111A6E /* ExerciseDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC08C1842FCBF66300111A6E /* ExerciseDefinition.swift */; };
+		EC08C1882FCBF66400111A6E /* ExerciseCatalogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC08C1872FCBF66400111A6E /* ExerciseCatalogService.swift */; };
+		EC08C1892FCBF66400111A6E /* ExerciseCatalogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC08C1872FCBF66400111A6E /* ExerciseCatalogService.swift */; };
+		EC08C18B2FCBFBC800111A6E /* ProgramDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC08C18A2FCBFBC800111A6E /* ProgramDraft.swift */; };
+		EC08C18C2FCBFBC800111A6E /* ProgramDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC08C18A2FCBFBC800111A6E /* ProgramDraft.swift */; };
 		EC5C11C05B9EF9E6FEFB6955 /* RestTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31867EB6282F62F2C65A4E76 /* RestTimerView.swift */; };
 		EFC158A2CF7E9674D80731B2 /* RestDaySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF97C8FA64667A72AEE0FCB /* RestDaySettings.swift */; };
 		F1B9DA0A0BA33FAFD4C750E3 /* BodyCompView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F8AAFA819F5896BF69B3FC6 /* BodyCompView.swift */; };
@@ -136,7 +142,7 @@
 		54344C76BB2B2A4DC08E0EB0 /* CardioLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardioLog.swift; sourceTree = "<group>"; };
 		581EBA0AF0297652D1B1C0B0 /* AddOneRMView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddOneRMView.swift; sourceTree = "<group>"; };
 		58759E507F0A6EA884757D1C /* ActivityRingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRingsView.swift; sourceTree = "<group>"; };
-		5C2CC9B66A658170A8BD3890 /* KeelDev.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KeelDev.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5C2CC9B66A658170A8BD3890 /* KeelDev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeelDev.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6887C71C7C6493C82498C7D3 /* Exercise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exercise.swift; sourceTree = "<group>"; };
 		6F8AAFA819F5896BF69B3FC6 /* BodyCompView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyCompView.swift; sourceTree = "<group>"; };
 		73AEC2E7050E38723A718CFD /* Program.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Program.swift; sourceTree = "<group>"; };
@@ -166,6 +172,9 @@
 		E4974FB178CE25B5A1F44109 /* ActivityRingData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRingData.swift; sourceTree = "<group>"; };
 		E9AFB5CDEC8598B5A15ADF1D /* SpaceGrotesk-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-Bold.ttf"; sourceTree = "<group>"; };
 		EB9F51008F5680B7967B16CD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EC08C1842FCBF66300111A6E /* ExerciseDefinition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseDefinition.swift; sourceTree = "<group>"; };
+		EC08C1872FCBF66400111A6E /* ExerciseCatalogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseCatalogService.swift; sourceTree = "<group>"; };
+		EC08C18A2FCBFBC800111A6E /* ProgramDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramDraft.swift; sourceTree = "<group>"; };
 		ED788361A729029818A263BF /* SetHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetHistory.swift; sourceTree = "<group>"; };
 		EDBC9FA114CE46C2ED3B31CB /* WorkoutHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutHistory.swift; sourceTree = "<group>"; };
 		F5E776858A30D5DEAE32C25C /* SpaceGrotesk-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-Medium.ttf"; sourceTree = "<group>"; };
@@ -240,6 +249,7 @@
 				C5E1D724DFB378D8FDEE949A /* ProgramService.swift */,
 				CEF97C8FA64667A72AEE0FCB /* RestDaySettings.swift */,
 				9425BA18C0296B7C2B5AC82D /* WorkoutSessionService.swift */,
+				EC08C1872FCBF66400111A6E /* ExerciseCatalogService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -300,6 +310,8 @@
 				0DB2C7FB779ABE9F59AB5FAD /* SetLog.swift */,
 				8F85EBA0A87E3654C8A72166 /* Workout.swift */,
 				EDBC9FA114CE46C2ED3B31CB /* WorkoutHistory.swift */,
+				EC08C1842FCBF66300111A6E /* ExerciseDefinition.swift */,
+				EC08C18A2FCBFBC800111A6E /* ProgramDraft.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -402,8 +414,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 45D0E41A41A0B25538C213B6 /* Build configuration list for PBXProject "Keel" */;
 			developmentRegion = en;
@@ -477,6 +487,7 @@
 				2741EAD8B1FA80D56E46270B /* KeelApp.swift in Sources */,
 				30C53681FDDA9423A056C277 /* KeelTheme.swift in Sources */,
 				8AD6D64EF117756AFDCB2C86 /* LiveWorkoutBanner.swift in Sources */,
+				EC08C1862FCBF66300111A6E /* ExerciseDefinition.swift in Sources */,
 				D67D7DBC327234CE3C67E569 /* OneRMCalculatorView.swift in Sources */,
 				FA47F389C09A17B2DA3458AC /* OneRepMax.swift in Sources */,
 				E6D40813FDF666964E4B4B58 /* PlateCalculator.swift in Sources */,
@@ -486,6 +497,7 @@
 				70B6F0443C4CCE3A130E8D93 /* ProgramBuilderView.swift in Sources */,
 				7BB8CD263FB78E47F35DA4B0 /* ProgramOverviewView.swift in Sources */,
 				D929BE06906086C647F89EAB /* ProgramService.swift in Sources */,
+				EC08C1882FCBF66400111A6E /* ExerciseCatalogService.swift in Sources */,
 				CD075E6D123C23171CD76734 /* ProgramTemplate.swift in Sources */,
 				773126A0CBDDB52850BAB1E3 /* ProgressView.swift in Sources */,
 				EFC158A2CF7E9674D80731B2 /* RestDaySettings.swift in Sources */,
@@ -501,6 +513,7 @@
 				BD0AAB269AD6F7AC35E750DA /* Workout.swift in Sources */,
 				663EA3A22B4D39090178B137 /* WorkoutAnalyticsView.swift in Sources */,
 				E43ADC91665EBAE6B2942C67 /* WorkoutHistory.swift in Sources */,
+				EC08C18B2FCBFBC800111A6E /* ProgramDraft.swift in Sources */,
 				E6E31B9DF252B8118BCA689B /* WorkoutHistoryDetailView.swift in Sources */,
 				54B13D807C6C9EB78330DD96 /* WorkoutHistoryRow.swift in Sources */,
 				36EE50C789C01184A4754EB7 /* WorkoutSessionService.swift in Sources */,
@@ -531,6 +544,7 @@
 				7A5A2723763E7F7F98944F35 /* KeelApp.swift in Sources */,
 				AAD46D357E8A3E9A573D15FA /* KeelTheme.swift in Sources */,
 				6ADBE9F758E48D399CB8A81A /* LiveWorkoutBanner.swift in Sources */,
+				EC08C1852FCBF66300111A6E /* ExerciseDefinition.swift in Sources */,
 				8C41A5CA2D58AED770DCEE41 /* OneRMCalculatorView.swift in Sources */,
 				B9BED594A05F10D6D06C74EA /* OneRepMax.swift in Sources */,
 				69C061646C7CE372C50DBFD1 /* PlateCalculator.swift in Sources */,
@@ -540,6 +554,7 @@
 				5F87B919A359A42B9BFDB83C /* ProgramBuilderView.swift in Sources */,
 				4FBCE27488A86F09E8F14ADA /* ProgramOverviewView.swift in Sources */,
 				B4ABDE8211E4AA6DF60797D6 /* ProgramService.swift in Sources */,
+				EC08C1892FCBF66400111A6E /* ExerciseCatalogService.swift in Sources */,
 				CB820BF34E278B240CCF7779 /* ProgramTemplate.swift in Sources */,
 				B89CDDB5DA3999A373547539 /* ProgressView.swift in Sources */,
 				B5BBBFD99305471B8DCF6CD2 /* RestDaySettings.swift in Sources */,
@@ -555,6 +570,7 @@
 				17CCC6DE4E2458CF47ABB21E /* Workout.swift in Sources */,
 				12198CE26A258BF40808273C /* WorkoutAnalyticsView.swift in Sources */,
 				53BC340D2FB6B15A5B8752BE /* WorkoutHistory.swift in Sources */,
+				EC08C18C2FCBFBC800111A6E /* ProgramDraft.swift in Sources */,
 				16E18F73825C4429365D8097 /* WorkoutHistoryDetailView.swift in Sources */,
 				8D07F993E5BC9639CE678140 /* WorkoutHistoryRow.swift in Sources */,
 				18A367EC1799C7C6EB1A0EEC /* WorkoutSessionService.swift in Sources */,
@@ -662,9 +678,11 @@
 				CODE_SIGN_ENTITLEMENTS = Keel/Keel.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U6Y8P4JU4S;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Keel/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Keel Dev";
+				INFOPLIST_KEY_NSFocusStatusUsageDescription = "Keel uses Focus status to automatically track your workout when you start exercising on Apple Watch.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Keel reads your body weight from Apple Health to display alongside your training data.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Keel saves workout summaries to Apple Health when you complete a training session.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -775,9 +793,11 @@
 				CODE_SIGN_ENTITLEMENTS = Keel/Keel.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = U6Y8P4JU4S;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Keel/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Keel Dev";
+				INFOPLIST_KEY_NSFocusStatusUsageDescription = "Keel uses Focus status to automatically track your workout when you start exercising on Apple Watch.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Keel reads your body weight from Apple Health to display alongside your training data.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Keel saves workout summaries to Apple Health when you complete a training session.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

@@ -15,7 +15,8 @@ struct KeelApp: App {
             ProgramTemplate.self,
             CardioLog.self,
             WorkoutHistory.self,
-            SetHistory.self
+            SetHistory.self,
+            ExerciseDefinition.self
         ])
         let modelConfiguration = ModelConfiguration(
             schema: schema,

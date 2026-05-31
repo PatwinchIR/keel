@@ -30,6 +30,40 @@ final class ProgramService {
         )
         modelContext.insert(program)
 
+        instantiateBlueprint(blueprint, into: program, oneRepMaxes: oneRepMaxes)
+
+        // Lock initial 1RMs to the program for this cycle
+        program.lockedOneRepMaxes = oneRepMaxes
+
+        try? modelContext.save()
+        return program
+    }
+
+    /// In-place replacement of an existing program's blocks/workouts/exercises with
+    /// a new blueprint. Preserves `id`, `currentCycleNumber`, and historical
+    /// `WorkoutHistory`/`SetHistory` (those don't cascade from `Workout`). Resets the
+    /// week pointer to a clamped value if `totalWeeks` shrank.
+    func updateProgramFromBlueprint(_ program: Program, blueprint: TemplateBlueprint, oneRepMaxes: [CompoundLift: Double]) {
+        program.name = blueprint.name
+        program.totalWeeks = blueprint.totalWeeks
+        program.trainingDays = blueprint.defaultTrainingDays
+        program.currentWeek = max(1, min(program.currentWeek, blueprint.totalWeeks))
+        program.lockedOneRepMaxes = oneRepMaxes
+
+        // Delete existing structure (cascade handles exercises + set logs).
+        // WorkoutHistory and SetHistory are NOT children of Workout, so they survive.
+        for block in program.blocks { modelContext.delete(block) }
+        for workout in program.workouts { modelContext.delete(workout) }
+
+        instantiateBlueprint(blueprint, into: program, oneRepMaxes: oneRepMaxes)
+
+        try? modelContext.save()
+    }
+
+    /// Shared blueprint instantiation used by both create and update paths.
+    /// Inserts `Block`s and `Workout`s (with `Exercise`s and pre-created `SetLog`s)
+    /// into the given program. Caller is responsible for saving.
+    private func instantiateBlueprint(_ blueprint: TemplateBlueprint, into program: Program, oneRepMaxes: [CompoundLift: Double]) {
         for blockBP in blueprint.blocks {
             let block = Block(
                 name: blockBP.name,
@@ -74,17 +108,10 @@ final class ProgramService {
                     exercise.workout = workout
                     workout.exercises.append(exercise)
 
-                    // Pre-create set logs
                     createSetLogs(for: exercise, oneRepMaxes: oneRepMaxes)
                 }
             }
         }
-
-        // Lock initial 1RMs to the program for this cycle
-        program.lockedOneRepMaxes = oneRepMaxes
-
-        try? modelContext.save()
-        return program
     }
 
     private func createSetLogs(for exercise: Exercise, oneRepMaxes: [CompoundLift: Double]) {

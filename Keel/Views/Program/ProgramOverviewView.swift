@@ -8,6 +8,8 @@ struct ProgramOverviewView: View {
     @State private var showProgramBuilder = false
     @State private var showTemplateList = false
     @State private var weekToComplete: Int?
+    @State private var showEditBuilder = false
+    @State private var showEditConfirm = false
 
     private var program: Program? { activePrograms.first }
 
@@ -28,6 +30,20 @@ struct ProgramOverviewView: View {
         }
         .sheet(isPresented: $showTemplateList) {
             TemplateListView()
+        }
+        .sheet(isPresented: $showProgramBuilder) {
+            ProgramBuilderView()
+        }
+        .sheet(isPresented: $showEditBuilder) {
+            if let program {
+                ProgramBuilderView(editingProgram: program)
+            }
+        }
+        .alert("Edit program?", isPresented: $showEditConfirm) {
+            Button("Edit", role: .destructive) { showEditBuilder = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your workout history is preserved, but in-cycle progress (completed sets in this cycle) will reset.")
         }
         .alert("Mark Week Complete",
                isPresented: Binding(
@@ -56,18 +72,36 @@ struct ProgramOverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: K.Spacing.xl) {
                 // Program header
-                VStack(alignment: .leading, spacing: K.Spacing.xs) {
-                    Text(program.name)
-                        .font(.keelTitle)
-                        .foregroundStyle(K.Colors.primary)
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: K.Spacing.xs) {
+                        Text(program.name)
+                            .font(.keelTitle)
+                            .foregroundStyle(K.Colors.primary)
 
-                    HStack(spacing: K.Spacing.lg) {
-                        Label("Cycle \(program.currentCycleNumber)", systemImage: "arrow.clockwise")
-                        Label("\(program.totalWeeks) weeks", systemImage: "calendar")
-                        Label(program.unit.label, systemImage: "scalemass")
+                        HStack(spacing: K.Spacing.lg) {
+                            Label("Cycle \(program.currentCycleNumber)", systemImage: "arrow.clockwise")
+                            Label("\(program.totalWeeks) weeks", systemImage: "calendar")
+                            Label(program.unit.label, systemImage: "scalemass")
+                        }
+                        .font(.keelCaption)
+                        .foregroundStyle(K.Colors.secondary)
                     }
-                    .font(.keelCaption)
-                    .foregroundStyle(K.Colors.secondary)
+
+                    Spacer()
+
+                    Menu {
+                        Button {
+                            requestEdit(program)
+                        } label: {
+                            Label("Edit Program", systemImage: "pencil")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title3)
+                            .foregroundStyle(K.Colors.secondary)
+                            .frame(width: 36, height: 36)
+                            .contentShape(Rectangle())
+                    }
                 }
                 .padding(.horizontal, K.Spacing.lg)
                 .padding(.top, K.Spacing.lg)
@@ -372,6 +406,15 @@ struct ProgramOverviewView: View {
                 }
             }
             .padding(.horizontal, K.Spacing.xxl)
+        }
+    }
+
+    private func requestEdit(_ program: Program) {
+        // Confirm only when in-cycle progress would be lost. History (WorkoutHistory/SetHistory) survives either way.
+        if program.workouts.contains(where: { $0.isCompleted || $0.exercises.flatMap(\.setLogs).contains(where: \.isCompleted) }) {
+            showEditConfirm = true
+        } else {
+            showEditBuilder = true
         }
     }
 
