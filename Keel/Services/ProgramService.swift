@@ -11,7 +11,18 @@ final class ProgramService {
 
     // MARK: - Program Creation
 
+    /// Deactivates every existing program so the caller can install a new active one
+    /// without leaving multiple `isActive == true` rows (which makes `activeProgram()` nondeterministic).
+    func deactivateAllPrograms() {
+        let descriptor = FetchDescriptor<Program>(predicate: #Predicate { $0.isActive == true })
+        guard let active = try? modelContext.fetch(descriptor) else { return }
+        for program in active {
+            program.isActive = false
+        }
+    }
+
     func createProgramFromBlueprint(_ blueprint: TemplateBlueprint, oneRepMaxes: [CompoundLift: Double]) -> Program {
+        deactivateAllPrograms()
         let program = Program(
             name: blueprint.name,
             totalWeeks: blueprint.totalWeeks,

@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import CoreData
 
 @main
 struct KeelApp: App {
@@ -26,24 +25,10 @@ struct KeelApp: App {
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])
         } catch {
-            // Migration failed — delete the old store and start fresh.
-            // This can happen when new required attributes are added without
-            // a schema-level default value.
-            let url = modelConfiguration.url
-            let coordinator = NSPersistentStoreCoordinator(managedObjectModel: .init())
-            try? coordinator.destroyPersistentStore(at: url, type: .sqlite)
-
-            // Also remove WAL/SHM sidecar files
-            let shmURL = url.deletingPathExtension().appendingPathExtension("sqlite-shm")
-            let walURL = url.deletingPathExtension().appendingPathExtension("sqlite-wal")
-            try? FileManager.default.removeItem(at: shmURL)
-            try? FileManager.default.removeItem(at: walURL)
-
-            do {
-                return try ModelContainer(for: schema, configurations: [modelConfiguration])
-            } catch {
-                fatalError("Could not create ModelContainer after reset: \(error)")
-            }
+            // Fail loud — never silently destroy the user's store. If migration
+            // throws, the on-disk SwiftData file is left untouched so it can be
+            // recovered (downgrade, manual fix) rather than wiped on next launch.
+            fatalError("ModelContainer init failed; on-disk store preserved. Error: \(error)")
         }
     }()
 

@@ -107,6 +107,8 @@ struct ProgramBuilderView: View {
     }
 
     private func createProgram() {
+        ProgramService(modelContext: modelContext).deactivateAllPrograms()
+
         let days = Array(selectedDays).sorted()
         let program = Program(
             name: name,
