@@ -99,37 +99,54 @@ struct StrengthChartView: View {
         var compoundNames = Set(CompoundLift.allCases.map(\.displayName))
         compoundNames.insert("Reset Deadlift") // Variant of Deadlift, not a separate accessory
 
-        var exerciseDataByDay: [String: [Date: Double]] = [:]
+        var points: [ChartDataPoint] = []
 
-        // Compounds: only official OneRepMax records
-        for record in allMaxes {
-            let name = record.lift.displayName
-            let day = Calendar.current.startOfDay(for: record.date)
-            var dayMap = exerciseDataByDay[name, default: [:]]
-            dayMap[day] = max(dayMap[day] ?? 0, record.weight)
-            exerciseDataByDay[name] = dayMap
+        // Compounds: cluster records into "measure weeks" so lifts tested across
+        // adjacent days in the same cycle share one X on the chart.
+        // Rule: two records join the same cluster iff same cycleNumber AND
+        // ≤ 7 days apart from the previous record in sorted order.
+        let clusterWindow: TimeInterval = 7 * 24 * 60 * 60
+        let sortedMaxes = allMaxes.sorted { $0.date < $1.date }
+        var clusters: [[OneRepMax]] = []
+        for record in sortedMaxes {
+            if let last = clusters.last?.last,
+               last.cycleNumber == record.cycleNumber,
+               record.date.timeIntervalSince(last.date) <= clusterWindow {
+                clusters[clusters.count - 1].append(record)
+            } else {
+                clusters.append([record])
+            }
         }
 
-        // Accessories: estimated 1RMs from completed sets
+        for cluster in clusters {
+            let clusterX = cluster.map(\.date).max() ?? Date()
+            let byLift = Dictionary(grouping: cluster, by: { $0.lift.displayName })
+            for (name, liftRecords) in byLift {
+                // If a lift was retested within the cluster, keep the latest attempt.
+                guard let latest = liftRecords.max(by: { $0.date < $1.date }) else { continue }
+                points.append(ChartDataPoint(
+                    exerciseName: name,
+                    date: clusterX,
+                    measurementDate: latest.date,
+                    estimatedOneRM: latest.weight,
+                    isCompound: true
+                ))
+            }
+        }
+
+        // Accessories: estimated 1RMs from completed sets, kept on their real dates.
         let allHistories = service.allEstimatedOneRMHistories()
         for (name, entries) in allHistories where !compoundNames.contains(name) {
             var dayMap: [Date: Double] = [:]
             for entry in entries {
                 dayMap[entry.date] = max(dayMap[entry.date] ?? 0, entry.estimated1RM)
             }
-            exerciseDataByDay[name] = dayMap
-        }
-
-        // Convert to flat ChartDataPoint array
-        var points: [ChartDataPoint] = []
-        for (name, dayMap) in exerciseDataByDay {
-            let isCompound = compoundNames.contains(name)
             for (date, weight) in dayMap {
                 points.append(ChartDataPoint(
                     exerciseName: name,
                     date: date,
                     estimatedOneRM: weight,
-                    isCompound: isCompound
+                    isCompound: false
                 ))
             }
         }

@@ -168,7 +168,7 @@
 		D7090761EA78FED08AF01D2C /* ProgramOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramOverviewView.swift; sourceTree = "<group>"; };
 		DA2DFE339B8ECD87CBD3FACF /* WorkoutHistoryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutHistoryDetailView.swift; sourceTree = "<group>"; };
 		DDA7180F043CEAC48F845F23 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
-		DFFC4DBF7D60E11E05E9A292 /* Keel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Keel.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DFFC4DBF7D60E11E05E9A292 /* Keel: Workout Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Keel: Workout Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E4974FB178CE25B5A1F44109 /* ActivityRingData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRingData.swift; sourceTree = "<group>"; };
 		E9AFB5CDEC8598B5A15ADF1D /* SpaceGrotesk-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-Bold.ttf"; sourceTree = "<group>"; };
 		EB9F51008F5680B7967B16CD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -185,8 +185,12 @@
 		014F620FDAE77BCE1CDCC1D0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+<<<<<<< HEAD
 				DFFC4DBF7D60E11E05E9A292 /* Keel.app */,
 				5C2CC9B66A658170A8BD3890 /* KeelDev.app */,
+=======
+				DFFC4DBF7D60E11E05E9A292 /* Keel: Workout Tracker.app */,
+>>>>>>> main
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -403,7 +407,7 @@
 			packageProductDependencies = (
 			);
 			productName = Keel;
-			productReference = DFFC4DBF7D60E11E05E9A292 /* Keel.app */;
+			productReference = DFFC4DBF7D60E11E05E9A292 /* Keel: Workout Tracker.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -668,6 +672,11 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keel.app;
+<<<<<<< HEAD
+=======
+				PRODUCT_NAME = "Keel: Workout Tracker";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+>>>>>>> main
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -726,6 +735,8 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keel.app;
+				PRODUCT_NAME = "Keel: Workout Tracker";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG PERSONAL_BUILD";
 				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[arch=*]" = PERSONAL_BUILD;
