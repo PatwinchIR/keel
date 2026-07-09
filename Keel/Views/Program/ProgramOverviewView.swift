@@ -6,7 +6,9 @@ struct ProgramOverviewView: View {
     @Query(filter: #Predicate<Program> { $0.isActive == true }) private var activePrograms: [Program]
     @State private var selectedWorkout: Workout?
     @State private var showProgramBuilder = false
+    #if PERSONAL_BUILD
     @State private var showTemplateList = false
+    #endif
     @State private var weekToComplete: Int?
     @State private var showEditBuilder = false
     @State private var showEditConfirm = false
@@ -28,12 +30,14 @@ struct ProgramOverviewView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $showTemplateList) {
-            TemplateListView()
-        }
         .sheet(isPresented: $showProgramBuilder) {
             ProgramBuilderView()
         }
+        #if PERSONAL_BUILD
+        .sheet(isPresented: $showTemplateList) {
+            TemplateListView()
+        }
+        #endif
         .sheet(isPresented: $showEditBuilder) {
             if let program {
                 ProgramBuilderView(editingProgram: program)
@@ -373,6 +377,7 @@ struct ProgramOverviewView: View {
                 .font(.keelTitle)
                 .foregroundStyle(K.Colors.primary)
 
+            #if PERSONAL_BUILD
             Text("Start a program from a template or build one from scratch.")
                 .font(.keelBody)
                 .foregroundStyle(K.Colors.secondary)
@@ -406,6 +411,27 @@ struct ProgramOverviewView: View {
                 }
             }
             .padding(.horizontal, K.Spacing.xxl)
+            #else
+            Text("Build a program from scratch to get started.")
+                .font(.keelBody)
+                .foregroundStyle(K.Colors.secondary)
+                .multilineTextAlignment(.center)
+
+            VStack(spacing: K.Spacing.md) {
+                Button {
+                    showProgramBuilder = true
+                } label: {
+                    Text("BUILD FROM SCRATCH")
+                        .font(.keelHeadline)
+                        .foregroundStyle(K.Colors.background)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, K.Spacing.lg)
+                        .background(K.Colors.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: K.Radius.sharp))
+                }
+            }
+            .padding(.horizontal, K.Spacing.xxl)
+            #endif
         }
     }
 

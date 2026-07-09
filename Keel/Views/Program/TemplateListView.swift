@@ -1,3 +1,4 @@
+#if PERSONAL_BUILD
 import SwiftUI
 import SwiftData
 
@@ -195,3 +196,4 @@ struct ProgramSetupView: View {
         onComplete()
     }
 }
+#endif

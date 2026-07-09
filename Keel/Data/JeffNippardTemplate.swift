@@ -1,3 +1,4 @@
+#if PERSONAL_BUILD
 import Foundation
 
 // MARK: - Jeff Nippard Full Body 5x/Week Program Template
@@ -2274,3 +2275,4 @@ struct JeffNippardTemplate {
         return result
     }
 }
+#endif
