@@ -185,12 +185,8 @@
 		014F620FDAE77BCE1CDCC1D0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-<<<<<<< HEAD
-				DFFC4DBF7D60E11E05E9A292 /* Keel.app */,
 				5C2CC9B66A658170A8BD3890 /* KeelDev.app */,
-=======
 				DFFC4DBF7D60E11E05E9A292 /* Keel: Workout Tracker.app */,
->>>>>>> main
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -672,11 +668,8 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.keel.app;
-<<<<<<< HEAD
-=======
 				PRODUCT_NAME = "Keel: Workout Tracker";
 				PROVISIONING_PROFILE_SPECIFIER = "";
->>>>>>> main
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -709,7 +702,7 @@
 				PRODUCT_NAME = KeelDev;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -813,7 +806,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Keel/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Keel Dev";
+				INFOPLIST_KEY_CFBundleDisplayName = Keel;
 				INFOPLIST_KEY_NSFocusStatusUsageDescription = "Keel uses Focus status to automatically track your workout when you start exercising on Apple Watch.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Keel reads your body weight from Apple Health to display alongside your training data.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Keel saves workout summaries to Apple Health when you complete a training session.";
@@ -830,7 +823,7 @@
 				PRODUCT_NAME = KeelDev;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
